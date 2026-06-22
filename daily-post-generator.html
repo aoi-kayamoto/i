@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📱 Instagram & Threads 毎日投稿ジェネレーター</title>
+    <style>
+        :root {
+            --ig-gradient: linear-gradient(45deg, #405DE6, #833AB4, #C13584, #E1306C, #F56040, #FCAF45);
+            --ig-color: #C13584;
+            --threads-color: #101010;
+            --bg: #fafafa;
+            --card-bg: #ffffff;
+            --text: #262626;
+            --text-muted: #8e8e8e;
+            --border: #dbdbdb;
+            --radius: 14px;
+            --shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+        .header-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--ig-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        .logo h1 {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .logo p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 1px;
+        }
+        .ai-badge {
+            background: var(--ig-gradient);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ── Tabs ── */
+        .tabs {
+            background: white;
+            border-bottom: 1px solid var(--border);
+        }
+        .tabs-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 13px 8px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .tab-btn.active {
+            color: var(--text);
+            border-bottom-color: var(--text);
+            font-weight: 700;
+        }
+
+        /* ── Layout ── */
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px 16px 100px;
+        }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        /* ── Card ── */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        /* ── Form ── */
+        .field { margin-bottom: 14px; }
+        .field:last-child { margin-bottom: 0; }
+        .field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 14px;
+            font-family: inherit;
+            background: var(--bg);
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .field input:focus,
+        .field textarea:focus,
+        .field select:focus {
+            outline: none;
+            border-color: var(--ig-color);
+            box-shadow: 0 0 0 3px rgba(193,53,132,0.12);
+        }
+        .field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+        .field-hint {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+        .field-hint a { color: var(--ig-color); }
+
+        /* ── Buttons ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 11px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: var(--ig-gradient);
+            color: white;
+            width: 100%;
+        }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-outline {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover { background: var(--bg); }
+        .btn-copy {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 7px;
+        }
+        .btn-copy:hover { border-color: var(--text-muted); color: var(--text); }
+        .btn-copy.copied { border-color: #22c55e; color: #22c55e; }
+
+        /* ── Generate FAB ── */
+        .generate-fab {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(768px, calc(100% - 32px));
+            z-index: 50;
+        }
+        .generate-fab button {
+            width: 100%;
+            background: var(--ig-gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 6px 24px rgba(193,53,132,0.45);
+            transition: all 0.2s;
+        }
+        .generate-fab button:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(193,53,132,0.55); }
+        .generate-fab button:disabled { opacity: 0.7; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* ── Notice ── */
+        .notice {
+            border-radius: 10px;
+            padding: 13px 15px;
+            font-size: 13px;
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+        .notice.warn { background: #fffbeb; border: 1px solid #fbbf24; }
+        .notice.error { background: #fef2f2; border: 1px solid #f87171; color: #b91c1c; }
+        .notice.success { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+
+        /* ── Platform Cards ── */
+        .platform-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .platform-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        .platform-icon.ig { background: var(--ig-gradient); color: white; }
+        .platform-icon.th { background: var(--threads-color); color: white; font-size: 14px; font-weight: 900; }
+        .platform-label {
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .platform-label.ig { color: var(--ig-color); }
+        .platform-label.th { color: var(--threads-color); }
+        .post-body {
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .hashtag-area {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            color: #3897f0;
+            font-size: 13px;
+            line-height: 1.9;
+            word-break: break-all;
+        }
+        .char-count {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: right;
+            margin-top: 8px;
+        }
+        .char-count.over { color: #ef4444; }
+        .post-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        /* ── Loading ── */
+        .loading-state {
+            text-align: center;
+            padding: 50px 20px;
+        }
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid var(--border);
+            border-top-color: var(--ig-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-state p { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+
+        /* ── Empty State ── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-state .emoji { font-size: 52px; display: block; margin-bottom: 16px; }
+        .empty-state h3 { font-size: 18px; margin-bottom: 8px; }
+        .empty-state p { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+
+        /* ── Week Calendar ── */
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .day-cell {
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 8px 4px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: white;
+            min-width: 0;
+        }
+        .day-cell:hover { border-color: var(--ig-color); }
+        .day-cell.today { border-color: var(--ig-color); background: #fdf2f8; }
+        .day-cell.done { background: #eff6ff; border-color: #60a5fa; }
+        .day-cell .dname { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+        .day-cell .dnum { font-size: 18px; font-weight: 700; margin: 3px 0 2px; }
+        .day-cell .dstatus { font-size: 10px; color: var(--text-muted); }
+        .day-cell.done .dstatus { color: #22c55e; }
+
+        /* ── Settings ── */
+        .section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .settings-section { margin-bottom: 24px; }
+        .tone-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+        .tone-btn {
+            padding: 10px 6px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: none;
+            cursor: pointer;
+            font-size: 12px;
+            font-family: inherit;
+            text-align: center;
+            transition: all 0.15s;
+            line-height: 1.3;
+        }
+        .tone-btn.active {
+            border-color: var(--ig-color);
+            background: #fdf2f8;
+            color: var(--ig-color);
+            font-weight: 700;
+        }
+
+        /* ── Date header ── */
+        .date-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        /* ── Week day detail ── */
+        .week-day-card { margin-bottom: 12px; }
+        .week-day-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .mini-post {
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .mini-post.ig { background: #fdf2f8; border-left: 3px solid var(--ig-color); }
+        .mini-post.th { background: #f8f8f8; border-left: 3px solid var(--threads-color); }
+        .mini-post-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .mini-post.ig .mini-post-label { color: var(--ig-color); }
+        .mini-post.th .mini-post-label { color: var(--threads-color); }
+
+        @media (max-width: 480px) {
+            .tone-grid { grid-template-columns: repeat(2, 1fr); }
+            .day-cell .dnum { font-size: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">
+            <div class="logo-icon">📱</div>
+            <div>
+                <h1>毎日投稿ジェネレーター</h1>
+                <p>Instagram & Threads</p>
+            </div>
+        </div>
+        <span class="ai-badge">✨ AI</span>
+    </div>
+</header>
+
+<nav class="tabs">
+    <div class="tabs-inner">
+        <button class="tab-btn active" onclick="switchTab('today', this)">今日の投稿</button>
+        <button class="tab-btn" onclick="switchTab('week', this)">週間カレンダー</button>
+        <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ 設定</button>
+    </div>
+</nav>
+
+<main>
+    <!-- ─── 今日の投稿 ─── -->
+    <div class="tab-pane active" id="pane-today">
+        <div class="date-bar">
+            📅 <span id="today-label"></span>
+        </div>
+
+        <div class="card">
+            <div class="field">
+                <label>今日のトピック（任意）</label>
+                <input type="text" id="topic" placeholder="例：新商品のご紹介、春のレシピ、週末の過ごし方..." />
+                <p class="field-hint">空欄の場合、アカウントテーマに沿って自動でトピックを選びます。</p>
+            </div>
+        </div>
+
+        <div id="notice-today"></div>
+        <div id="posts-area">
+            <div class="empty-state">
+                <span class="emoji">✨</span>
+                <h3>投稿を生成しましょう</h3>
+                <p>下のボタンを押すと AIがInstagramとThreads<br>の投稿文を自動で作成します</p>
+            </div>
+        </div>
+        <div style="height:90px"></div>
+    </div>
+
+    <!-- ─── 週間カレンダー ─── -->
+    <div class="tab-pane" id="pane-week">
+        <div class="card">
+            <div class="section-title" style="margin-bottom:14px">今週のコンテンツカレンダー</div>
+            <div class="week-grid" id="week-grid"></div>
+            <button class="btn btn-primary" id="btn-week-gen" onclick="generateWeek()">
+                📅 今週分をまとめて生成
+            </button>
+        </div>
+        <div id="week-detail"></div>
+    </div>
+
+    <!-- ─── 設定 ─── -->
+    <div class="tab-pane" id="pane-settings">
+        <div class="card">
+            <div class="settings-section">
+                <div class="section-title">API設定</div>
+                <div class="field">
+                    <label>Anthropic APIキー</label>
+                    <input type="password" id="cfg-apikey" placeholder="sk-ant-api03-..." />
+                    <p class="field-hint">
+                        ⚠️ APIキーはこのブラウザの localStorageにのみ保存されます。共有PCでの利用はご注意ください。<br>
+                        🔗 取得先: <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="section-title">アカウント設定</div>
+                <div class="field">
+                    <label>アカウントのテーマ・ジャンル</label>
+                    <textarea id="cfg-theme" placeholder="例：30代向けミニマリストライフスタイル。片付け術、シンプルな暮らし方、心地よいインテリアを発信しています。"></textarea>
+                </div>
+                <div class="field">
+                    <label>ターゲット読者</label>
+                    <input type="text" id="cfg-target" placeholder="例：30〜40代の働く女性、暮らしに興味がある方" />
+                </div>
+                <div class="field">
+                    <label>投稿言語</label>
+                    <select id="cfg-lang">
+                        <option value="ja">日本語</option>
+                        <option value="en">English</option>
+                        <option value="ja_en">日本語 ＋ English</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <div class="section-title">投稿のトーン・スタイル</div>
+                <div class="tone-grid" id="tone-grid">
+                    <button class="tone-btn" data-tone="friendly" onclick="setTone(this)">😊<br>フレンドリー</button>
+                    <button class="tone-btn" data-tone="professional" onclick="setTone(this)">💼<br>プロ</button>
+                    <button class="tone-btn" data-tone="casual" onclick="setTone(this)">🌸<br>カジュアル</button>
+                    <button class="tone-btn" data-tone="inspirational" onclick="setTone(this)">🔥<br>インスピ</button>
+                    <button class="tone-btn" data-tone="educational" onclick="setTone(this)">📚<br>教育的</button>
+                    <button class="tone-btn" data-tone="humorous" onclick="setTone(this)">😄<br>ユーモア</button>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="saveSettings()">💾 設定を保存</button>
+            <div id="settings-notice" style="margin-top:12px"></div>
+        </div>
+    </div>
+</main>
+
+<!-- Generate FAB (Today tab only) -->
+<div class="generate-fab" id="fab-today">
+    <button id="btn-generate" onclick="generateToday()">✨ 今日の投稿を生成する</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  State
+// ═══════════════════════════════════════════════
+let cfg = loadCfg();
+let posts = loadPosts();
+let currentTone = cfg.tone || 'friendly';
+
+// ═══════════════════════════════════════════════
+//  Boot
+// ═══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+    renderDateBar();
+    populateSettings();
+    renderWeekGrid();
+    refreshTodayView();
+
+    if (!cfg.apiKey) {
+        showNotice('notice-today', '⚙️ まず「設定」タブで APIキーとアカウントテーマを入力してください。', 'warn');
+    }
+});
+
+// ═══════════════════════════════════════════════
+//  Storage
+// ═══════════════════════════════════════════════
+function loadCfg() {
+    try { return JSON.parse(localStorage.getItem('igth_cfg') || '{}'); } catch { return {}; }
+}
+function loadPosts() {
+    try { return JSON.parse(localStorage.getItem('igth_posts') || '{}'); } catch { return {}; }
+}
+function savePosts() { localStorage.setItem('igth_posts', JSON.stringify(posts)); }
+
+// ═══════════════════════════════════════════════
+//  Tabs
+// ═══════════════════════════════════════════════
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('pane-' + name).classList.add('active');
+    btn.classList.add('active');
+
+    const fab = document.getElementById('fab-today');
+    fab.style.display = (name === 'today') ? '' : 'none';
+
+    if (name === 'week') renderWeekGrid();
+    if (name === 'settings') populateSettings();
+}
+
+// ═══════════════════════════════════════════════
+//  Date helpers
+// ═══════════════════════════════════════════════
+function todayKey() { return dateKey(new Date()); }
+function dateKey(d) {
+    return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+}
+function weekDates() {
+    const today = new Date();
+    const sun = new Date(today); sun.setDate(today.getDate() - today.getDay());
+    return Array.from({length:7}, (_,i) => { const d = new Date(sun); d.setDate(sun.getDate()+i); return d; });
+}
+
+function renderDateBar() {
+    const opts = { year:'numeric', month:'long', day:'numeric', weekday:'long' };
+    document.getElementById('today-label').textContent = new Date().toLocaleDateString('ja-JP', opts);
+}
+
+// ═══════════════════════════════════════════════
+//  Settings
+// ═══════════════════════════════════════════════
+function populateSettings() {
+    document.getElementById('cfg-apikey').value = cfg.apiKey || '';
+    document.getElementById('cfg-theme').value  = cfg.theme  || '';
+    document.getElementById('cfg-target').value = cfg.target || '';
+    document.getElementById('cfg-lang').value   = cfg.lang   || 'ja';
+    updateToneBtns();
+}
+
+function setTone(btn) {
+    currentTone = btn.dataset.tone;
+    updateToneBtns();
+}
+function updateToneBtns() {
+    document.querySelectorAll('.tone-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tone === currentTone);
+    });
+}
+
+function saveSettings() {
+    cfg = {
+        apiKey: document.getElementById('cfg-apikey').value.trim(),
+        theme:  document.getElementById('cfg-theme').value.trim(),
+        target: document.getElementById('cfg-target').value.trim(),
+        lang:   document.getElementById('cfg-lang').value,
+        tone:   currentTone,
+    };
+    localStorage.setItem('igth_cfg', JSON.stringify(cfg));
+    showNotice('settings-notice', '✅ 設定を保存しました！', 'success');
+}
+
+// ═══════════════════════════════════════════════
+//  Generate – Today
+// ═══════════════════════════════════════════════
+async function generateToday() {
+    clearNotice('notice-today');
+
+    if (!cfg.apiKey) { showNotice('notice-today', '⚙️ 設定タブで APIキーを入力してください。', 'error'); return; }
+    if (!cfg.theme)  { showNotice('notice-today', '⚙️ 設定タブでアカウントのテーマを入力してください。', 'error'); return; }
+
+    const topic = document.getElementById('topic').value.trim();
+    const key   = todayKey();
+
+    setGenerating(true);
+    try {
+        const result = await callClaude(key, topic);
+        posts[key] = result;
+        savePosts();
+        renderTodayPosts(result);
+    } catch(e) {
+        showNotice('notice-today', '❌ エラー: ' + e.message, 'error');
+        renderEmptyState();
+    } finally {
+        setGenerating(false);
+    }
+}
+
+function refreshTodayView() {
+    const key = todayKey();
+    if (posts[key]) renderTodayPosts(posts[key]);
+}
+
+function setGenerating(on) {
+    const btn = document.getElementById('btn-generate');
+    btn.disabled = on;
+    btn.textContent = on ? '⏳ 生成中...' : '✨ 今日の投稿を生成する';
+
+    if (on) {
+        document.getElementById('posts-area').innerHTML = `
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>AIが投稿を考えています…<br><span style="font-size:12px">数秒かかります</span></p>
+            </div>`;
+    }
+}
+
+function renderEmptyState() {
+    document.getElementById('posts-area').innerHTML = `
+        <div class="empty-state">
+            <span class="emoji">✨</span>
+            <h3>投稿を生成しましょう</h3>
+            <p>下のボタンを押すと AIがInstagramとThreads<br>の投稿文を自動で作成します</p>
+        </div>`;
+}
+
+function renderTodayPosts(data) {
+    const ig  = data.instagram || {};
+    const th  = data.threads   || {};
+    const tags = (ig.hashtags || []).map(h => '#' + h.replace(/^#/,'')).join(' ');
+    const igLen  = (ig.caption||'').length + (tags ? tags.length + 2 : 0);
+    const thLen  = (th.text||'').length;
+
+    document.getElementById('posts-area').innerHTML = `
+        <!-- Instagram -->
+        <div class="card">
+            <div class="platform-header">
+                <div class="platform-icon ig">📷</div>
+                <span class="platform-label ig">Instagram</span>
+            </div>
+            <div class="post-body" id="ig-body">${esc(ig.caption||'')}</div>
+            ${tags ? `<div class="hashtag-area" id="ig-tags">${esc(tags)}</div>` : ''}
+            <div class="char-count ${igLen>2200?'over':''}">${igLen.toLocaleString()} / 2,200 文字</div>
+            <div class="post-actions">
+                <button class="btn-copy" onclick="copyIG(this)">📋 コピー</button>
+                <button class="btn btn-outline" style="font-size:12px;padding:5px 11px" onclick="generateToday()">🔄 再生成</button>
+            </div>
+        </div>
+
+        <!-- Threads -->
+        <div class="card">
+            <div class="platform-header">
+                <div class="platform-icon th">@</div>
+                <span class="platform-label th">Threads</span>
+            </div>
+            <div class="post-body" id="th-body">${esc(th.text||'')}</div>
+            <div class="char-count ${thLen>500?'over':''}">${thLen.toLocaleString()} / 500 文字</div>
+            <div class="post-actions">
+                <button class="btn-copy" onclick="copyTH(this)">📋 コピー</button>
+            </div>
+        </div>
+
+        <div style="height:20px"></div>`;
+}
+
+// ═══════════════════════════════════════════════
+//  Generate – Week
+// ═══════════════════════════════════════════════
+async function generateWeek() {
+    if (!cfg.apiKey) { alert('設定タブで APIキーを入力してください。'); return; }
+    if (!cfg.theme)  { alert('設定タブでアカウントのテーマを入力してください。'); return; }
+
+    const btn = document.getElementById('btn-week-gen');
+    btn.disabled = true; btn.textContent = '⏳ 生成中...';
+
+    for (const d of weekDates()) {
+        const key = dateKey(d);
+        if (!posts[key]) {
+            try {
+                posts[key] = await callClaude(key, '');
+                savePosts();
+                renderWeekGrid();
+            } catch(e) { console.error(key, e); }
+            await sleep(1200);
+        }
+    }
+
+    btn.disabled = false; btn.textContent = '📅 今週分をまとめて生成';
+    renderWeekGrid();
+    renderWeekDetail();
+}
+
+function renderWeekGrid() {
+    const today = todayKey();
+    const days = ['日','月','火','水','木','金','土'];
+    document.getElementById('week-grid').innerHTML = weekDates().map(d => {
+        const k = dateKey(d);
+        const isToday = k === today;
+        const done = !!posts[k];
+        return `<div class="day-cell ${isToday?'today':''} ${done?'done':''}" onclick="showDay('${k}')">
+            <div class="dname">${days[d.getDay()]}</div>
+            <div class="dnum">${d.getDate()}</div>
+            <div class="dstatus">${done ? '✅' : '—'}</div>
+        </div>`;
+    }).join('');
+
+    renderWeekDetail();
+}
+
+function showDay(key) {
+    if (!posts[key]) return;
+    renderWeekDetail(key);
+    document.getElementById('week-detail').scrollIntoView({behavior:'smooth'});
+}
+
+function renderWeekDetail(focusKey) {
+    const days = ['日','月','火','水','木','金','土'];
+    const items = weekDates()
+        .filter(d => posts[dateKey(d)])
+        .map(d => {
+            const k = dateKey(d);
+            const p = posts[k];
+            const label = `${d.getMonth()+1}/${d.getDate()}（${days[d.getDay()]}）`;
+            const igText = (p.instagram?.caption || '').slice(0,120) + (p.instagram?.caption?.length > 120 ? '…' : '');
+            const thText = (p.threads?.text || '').slice(0,120) + (p.threads?.text?.length > 120 ? '…' : '');
+            const isFocus = k === focusKey;
+            return `<div class="card week-day-card" ${isFocus?'style="border-color:var(--ig-color)"':''}>
+                <div class="week-day-title">${label}</div>
+                <div class="mini-post ig">
+                    <div class="mini-post-label">📷 Instagram</div>
+                    <div>${esc(igText)}</div>
+                </div>
+                <div class="mini-post th">
+                    <div class="mini-post-label">@ Threads</div>
+                    <div>${esc(thText)}</div>
+                </div>
+                <div class="post-actions" style="margin-top:10px">
+                    <button class="btn-copy" onclick="copyWeekIG('${k}', this)">📋 IG コピー</button>
+                    <button class="btn-copy" onclick="copyWeekTH('${k}', this)">📋 TH コピー</button>
+                </div>
+            </div>`;
+        });
+
+    document.getElementById('week-detail').innerHTML = items.join('') || '';
+}
+
+// ═══════════════════════════════════════════════
+//  Claude API
+// ═══════════════════════════════════════════════
+async function callClaude(dateKey, topic) {
+    const toneMap = {
+        friendly: 'フレンドリーで親しみやすい',
+        professional: 'プロフェッショナルで信頼感がある',
+        casual: 'カジュアルでリラックスした',
+        inspirational: 'インスピレーショナルで読者を励ます',
+        educational: '教育的で情報が豊富',
+        humorous: 'ユーモアがあって楽しい',
+    };
+    const langMap = {
+        ja: '日本語で書いてください。',
+        en: 'Write in English.',
+        ja_en: '日本語をメインにしつつ、英語も添えてください。',
+    };
+
+    const tone = toneMap[cfg.tone || 'friendly'];
+    const lang = langMap[cfg.lang || 'ja'];
+    const topicLine = topic ? `今日のトピック: ${topic}` : '（テーマに沿って適切なトピックを選んでください）';
+
+    const prompt = `あなたはプロのSNSコンテンツマーケターです。
+以下の設定に基づいてInstagramとThreadsの投稿を作成してください。
+
+アカウントのテーマ: ${cfg.theme}
+ターゲット読者: ${cfg.target || '一般ユーザー'}
+投稿のトーン: ${tone}
+投稿日: ${dateKey}
+${topicLine}
+
+${lang}
+
+以下のJSON形式のみで返してください（前後に説明文を入れないでください）:
+{
+  "instagram": {
+    "caption": "投稿本文（絵文字を適度に使用、改行あり、2200文字以内）",
+    "hashtags": ["ハッシュタグ1", "ハッシュタグ2", "...（15〜25個、#なし）"]
+  },
+  "threads": {
+    "text": "Threads投稿（500文字以内、会話調・ハッシュタグなし、読者が思わず反応したくなる内容）"
+  }
+}`;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': cfg.apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true',
+        },
+        body: JSON.stringify({
+            model: 'claude-sonnet-4-6',
+            max_tokens: 2048,
+            messages: [{ role: 'user', content: prompt }],
+        }),
+    });
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.error?.message || `HTTPエラー ${res.status}`);
+    }
+
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+    const m = text.match(/\{[\s\S]*\}/);
+    if (!m) throw new Error('AIのレスポンスからJSONを取得できませんでした。');
+    return JSON.parse(m[0]);
+}
+
+// ═══════════════════════════════════════════════
+//  Copy helpers
+// ═══════════════════════════════════════════════
+function copyIG(btn) {
+    const body = document.getElementById('ig-body')?.innerText || '';
+    const tags  = document.getElementById('ig-tags')?.innerText  || '';
+    clip(tags ? body + '\n\n' + tags : body, btn);
+}
+function copyTH(btn) {
+    clip(document.getElementById('th-body')?.innerText || '', btn);
+}
+function copyWeekIG(key, btn) {
+    const p = posts[key]; if (!p) return;
+    const tags = (p.instagram?.hashtags||[]).map(h=>'#'+h.replace(/^#/,'')).join(' ');
+    clip((p.instagram?.caption||'') + (tags ? '\n\n' + tags : ''), btn);
+}
+function copyWeekTH(key, btn) {
+    const p = posts[key]; if (!p) return;
+    clip(p.threads?.text||'', btn);
+}
+
+function clip(text, btn) {
+    navigator.clipboard.writeText(text).catch(() => {
+        const t = document.createElement('textarea');
+        t.value = text; document.body.appendChild(t); t.select();
+        document.execCommand('copy'); document.body.removeChild(t);
+    });
+    const orig = btn.textContent;
+    btn.textContent = '✅ コピー済み'; btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+}
+
+// ═══════════════════════════════════════════════
+//  Notice helpers
+// ═══════════════════════════════════════════════
+function showNotice(id, msg, type) {
+    document.getElementById(id).innerHTML = `<div class="notice ${type}">${msg}</div>`;
+    if (type === 'success') setTimeout(() => clearNotice(id), 4000);
+}
+function clearNotice(id) { document.getElementById(id).innerHTML = ''; }
+
+// ═══════════════════════════════════════════════
+//  Util
+// ═══════════════════════════════════════════════
+function esc(s) {
+    const d = document.createElement('div');
+    d.appendChild(document.createTextNode(s));
+    return d.innerHTML;
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>

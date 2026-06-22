@@ -1,0 +1,55 @@
+name: 毎日投稿を自動生成
+
+on:
+  schedule:
+    # 毎日 JST 8:00 (UTC 23:00 前日) に実行
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: '今日のトピック (任意)'
+        required: false
+        default: ''
+      generate_week:
+        description: '今週分をまとめて生成'
+        type: boolean
+        required: false
+        default: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python をセットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 依存パッケージをインストール
+        run: pip install anthropic
+
+      - name: 今日の投稿を生成 (通常)
+        if: ${{ !inputs.generate_week }}
+        run: python generate_posts.py --topic "${{ inputs.topic || '' }}"
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: 今週分をまとめて生成
+        if: ${{ inputs.generate_week }}
+        run: python generate_posts.py --week
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - name: 生成した投稿をコミット & プッシュ
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: '📱 Daily posts generated'
+          file_pattern: 'posts/*.json'
+          commit_user_name: 'GitHub Actions Bot'
+          commit_user_email: 'actions@github.com'
